@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#090c14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WallpaperAI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-glow"></div>
+    <div class="splash-logo-wrap">
+      <div class="splash-ring"></div>
+      <div class="splash-icon">W</div>
+    </div>
+    <div class="splash-title">WallpaperAI</div>
+    <div class="splash-bar-track">
+      <div class="splash-bar-fill" id="splashBarFill"></div>
+    </div>
+  </div>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand-row">
+        <h1 class="brand-title" id="pageTitle">WallpaperAI</h1>
+        <div class="top-actions">
+          <button class="top-btn active" id="sortBtn" type="button" aria-label="Sort wallpapers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            <span>Latest</span>
+          </button>
+          <button class="top-btn" id="refreshBtn" type="button" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pills-row" id="categoryRow">
+        <button class="pill active" data-cat="EXPLORE">EXPLORE</button>
+        <button class="pill" data-cat="SPACE">SPACE</button>
+        <button class="pill" data-cat="NATURE">NATURE</button>
+        <button class="pill" data-cat="ABSTRACT">ABSTRACT</button>
+        <button class="pill" data-cat="CARS">CARS</button>
+        <button class="pill" data-cat="CARTOON">CARTOON</button>
+        <button class="pill" data-cat="ANIME">ANIME</button>
+        <button class="pill" data-cat="GAMING">GAMING</button>
+      </div>
+    </header>
+
+    <main class="grid-wrap" id="gridWrap">
+      <div class="wallpaper-grid" id="wallpaperGrid"></div>
+      <div class="empty-msg" id="emptyMsg">No wallpapers found.</div>
+      <div class="retry-wrap" id="retryWrap"><button class="retry-btn" id="retryBtn" type="button">↻ Retry</button></div>
+    </main>
+
+    <!-- Fullscreen Preview -->
+    <div class="modal-backdrop" id="previewModal">
+      <div class="modal-card">
+        <button class="close-modal" id="closeModalBtn" aria-label="Close">✕</button>
+
+        <div class="modal-img-wrap">
+          <div class="modal-loader" id="modalLoader"></div>
+          <img id="modalImg" src="" alt="Wallpaper Preview" crossorigin="anonymous" />
+        </div>
+
+        <div class="modal-actions">
+          <button class="action-icon-btn fav-action" id="modalFavBtn" aria-label="Save favorite">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 20.5s-7-4.35-9.33-8.28C.8 9.05 2.65 4.5 7.2 4.5c2.24 0 3.87 1.18 4.8 2.55.93-1.37 2.56-2.55 4.8-2.55 4.55 0 6.4 4.55 4.53 7.72C19 16.15 12 20.5 12 20.5z"></path>
+            </svg>
+          </button>
+
+          <button class="action-icon-btn" id="modalShareBtn" aria-label="Share wallpaper">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle>
+              <path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"></path>
+            </svg>
+          </button>
+
+          <button class="action-icon-btn dl-action" id="modalDownloadBtn" aria-label="Download wallpaper">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path>
+            </svg>
+          </button>
+
+          <button class="action-icon-btn set-action" id="modalSetBtn" aria-label="Set as wallpaper">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M10 18h4"></path>
+            </svg>
+            <span>Set</span>
+          </button>
+        </div>
+
+        <div class="toast-bar" id="modalToast"></div>
+      </div>
+    </div>
+
+    <!-- Set Wallpaper Sheet: Home / Lock / Both -->
+    <div class="sheet-backdrop" id="setSheet">
+      <div class="sheet">
+        <div class="sheet-title">वॉलपेपर कहाँ लगाएँ?</div>
+        <button class="sheet-btn" data-target="home" type="button">🏠 Home Screen</button>
+        <button class="sheet-btn" data-target="lock" type="button">🔒 Lock Screen</button>
+        <button class="sheet-btn both" data-target="both" type="button">📱 Home + Lock दोनों</button>
+        <button class="sheet-cancel" id="sheetCancel" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <nav class="bottom-bar">
+      <button class="nav-item active" data-nav="home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <button class="nav-item" data-nav="favorites">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 20.5s-7-4.35-9.33-8.28C.8 9.05 2.65 4.5 7.2 4.5c2.24 0 3.87 1.18 4.8 2.55.93-1.37 2.56-2.55 4.8-2.55 4.55 0 6.4 4.55 4.53 7.72C19 16.15 12 20.5 12 20.5z"></path>
+        </svg>
+        <span>Favorites</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+  </html>
